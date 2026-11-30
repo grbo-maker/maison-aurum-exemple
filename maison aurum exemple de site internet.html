@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maison Aurum – Restaurant gastronomique</title>
+  <!-- Polices Google : Cormorant Garamond (titres) et Manrope (texte) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Manrope:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================================
+       1. COULEURS — modifie-les ici, tout le site suit
+       ========================================================= */
+    :root {
+      --fond-1: #E6C878;      /* haut du dégradé de fond */
+      --fond-2: #C9A24D;      /* bas du dégradé de fond */
+      --texte: #1A1208;       /* couleur du texte */
+      --accent: #0B0B0B;      /* bordures, boutons */
+      --carte: rgba(255,255,255,0.18); /* fond des cartes (effet verre) */
+    }
+    /* Les 4 thèmes du sélecteur de fond */
+    body.theme-rose      { --fond-1:#E8C4A8; --fond-2:#C99A7A; --texte:#2A160C; --accent:#2A160C; }
+    body.theme-champagne { --fond-1:#F3E9D2; --fond-2:#D9C7A0; --texte:#2B2212; --accent:#3A2A12; }
+    body.theme-noir      { --fond-1:#141414; --fond-2:#0B0B0B; --texte:#E6C878; --accent:#C9A24D; --carte:rgba(201,162,77,0.08); }
+
+    /* =========================================================
+       2. BASE
+       ========================================================= */
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      font-family:'Manrope', sans-serif;
+      color:var(--texte);
+      background:linear-gradient(160deg, var(--fond-1), var(--fond-2));
+      background-attachment:fixed;
+      transition:background .5s, color .5s;
+      min-height:100vh;
+    }
+    h1, h2, h3 { font-family:'Cormorant Garamond', serif; font-weight:600; }
+    a { color:inherit; text-decoration:none; }
+    section { padding:100px 8%; }
+    .titre-section { font-size:clamp(2rem,4vw,3rem); text-align:center; margin-bottom:12px; }
+    .ligne { width:80px; height:1px; background:var(--accent); margin:0 auto 50px; }
+
+    /* =========================================================
+       3. BOUTONS « DIGITAUX »
+       ========================================================= */
+    .bouton {
+      position:relative; display:inline-block; overflow:hidden;
+      padding:14px 34px; border:1px solid var(--accent);
+      background:var(--carte); backdrop-filter:blur(6px);
+      color:var(--texte); font-size:.85rem; letter-spacing:3px; text-transform:uppercase;
+      cursor:pointer; transition:transform .3s, box-shadow .3s, color .4s;
+    }
+    .bouton::before { /* remplissage animé de gauche à droite */
+      content:""; position:absolute; inset:0; background:var(--accent);
+      transform:translateX(-101%); transition:transform .4s ease; z-index:-1;
+    }
+    .bouton:hover { transform:scale(1.05); box-shadow:0 0 25px rgba(255,215,120,.7); color:var(--fond-1); }
+    .bouton:hover::before { transform:translateX(0); }
+    .bouton:active { transform:scale(.97); }
+
+    /* =========================================================
+       4. MENU EN HAUT
+       ========================================================= */
+    nav {
+      position:fixed; top:0; left:0; right:0; z-index:50;
+      display:flex; justify-content:space-between; align-items:center;
+      padding:20px 8%; background:var(--carte); backdrop-filter:blur(10px);
+      border-bottom:1px solid rgba(0,0,0,.1);
+    }
+    .logo { font-family:'Cormorant Garamond', serif; font-size:1.6rem; letter-spacing:4px; }
+    nav ul { display:flex; gap:30px; list-style:none; }
+    nav ul a { font-size:.8rem; letter-spacing:2px; text-transform:uppercase; position:relative; }
+    nav ul a::after { content:""; position:absolute; left:0; bottom:-4px; width:0; height:1px; background:var(--accent); transition:width .3s; }
+    nav ul a:hover::after { width:100%; }
+
+    /* =========================================================
+       5. HÉRO (premier écran)
+       ========================================================= */
+    .hero { min-height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:25px; }
+    .hero h1 { font-size:clamp(3rem,9vw,7rem); letter-spacing:6px; }
+    .hero p { font-size:1.1rem; letter-spacing:2px; max-width:500px; }
+
+    /* =========================================================
+       6. CARROUSEL DE SLIDES
+       ========================================================= */
+    .carrousel { position:relative; height:85vh; overflow:hidden; padding:0; background:#1a1208; }
+    .slide {
+      position:absolute; inset:0; opacity:0; transition:opacity 1.2s ease;
+      display:flex; align-items:flex-end; padding:8%;
+    }
+    .slide.active { opacity:1; }
+    .slide img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-1; transform:scale(1); transition:transform 6s ease; }
+    .slide.active img { transform:scale(1.1); } /* zoom lent (effet Ken Burns) */
+    .slide::after { content:""; position:absolute; inset:0; background:linear-gradient(transparent 40%, rgba(0,0,0,.75)); z-index:-1; }
+    .slide-texte { color:#F3E9D2; max-width:550px; }
+    .slide-texte h2 { font-size:clamp(2rem,5vw,3.5rem); margin-bottom:10px; }
+    .slide-texte p { margin-bottom:25px; }
+    .slide .bouton { color:#F3E9D2; border-color:#E6C878; }
+    .fleche {
+      position:absolute; top:50%; transform:translateY(-50%); z-index:5;
+      background:none; border:1px solid #E6C878; color:#E6C878;
+      width:50px; height:50px; font-size:1.3rem; cursor:pointer; transition:background .3s;
+    }
+    .fleche:hover { background:rgba(230,200,120,.25); }
+    .fleche.gauche { left:3%; } .fleche.droite { right:3%; }
+    .points { position:absolute; bottom:30px; right:8%; display:flex; gap:10px; z-index:5; }
+    .point { width:10px; height:10px; border-radius:50%; border:1px solid #E6C878; cursor:pointer; transition:background .3s; }
+    .point.active { background:#E6C878; }
+
+    /* =========================================================
+       7. PHILOSOPHIE
+       ========================================================= */
+    .philo { display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; }
+    .philo img { width:100%; height:450px; object-fit:cover; border:1px solid var(--accent); }
+    .philo p { line-height:1.9; margin:20px 0 30px; }
+
+    /* =========================================================
+       8. ADRESSES ET HORAIRES
+       ========================================================= */
+    .cartes { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:30px; }
+    .carte { background:var(--carte); backdrop-filter:blur(6px); border:1px solid var(--accent); padding:40px; }
+    .carte h3 { font-size:1.8rem; margin-bottom:15px; }
+    .carte p { line-height:1.8; margin-bottom:20px; }
+    .horaires { list-style:none; }
+    .horaires li { display:flex; justify-content:space-between; padding:10px 6px; border-bottom:1px solid rgba(0,0,0,.12); font-size:.9rem; }
+    .horaires li.aujourdhui { background:rgba(255,255,255,.35); font-weight:600; }
+    body.theme-noir .horaires li.aujourdhui { background:rgba(201,162,77,.2); }
+    .badge { display:inline-block; padding:4px 12px; font-size:.75rem; letter-spacing:2px; margin-bottom:15px; border:1px solid var(--accent); }
+    .badge.ouvert { background:#2e6b3a; color:#fff; border-color:#2e6b3a; }
+    .badge.ferme  { background:#7a2a2a; color:#fff; border-color:#7a2a2a; }
+
+    /* =========================================================
+       9. PIED DE PAGE
+       ========================================================= */
+    footer { text-align:center; padding:50px 8%; border-top:1px solid var(--accent); font-size:.85rem; line-height:2; }
+
+    /* =========================================================
+       10. SÉLECTEUR DE COULEUR DE FOND
+       ========================================================= */
+    .selecteur {
+      position:fixed; bottom:25px; right:25px; z-index:60;
+      display:flex; gap:10px; padding:10px; background:var(--carte);
+      backdrop-filter:blur(10px); border:1px solid var(--accent);
+    }
+    .selecteur button { width:28px; height:28px; border-radius:50%; border:2px solid #fff; cursor:pointer; transition:transform .2s; }
+    .selecteur button:hover { transform:scale(1.2); }
+
+    /* =========================================================
+       11. PAGE « BIENTÔT DISPONIBLE » (s'affiche par-dessus)
+       ========================================================= */
+    .bientot {
+      position:fixed; inset:0; z-index:100; display:none;
+      flex-direction:column; justify-content:center; align-items:center; gap:25px; text-align:center;
+      background:linear-gradient(160deg, var(--fond-1), var(--fond-2));
+    }
+    .bientot.visible { display:flex; }
+    .bientot h2 { font-size:clamp(2.5rem,6vw,4.5rem); }
+
+    /* =========================================================
+       12. VERSION MOBILE
+       ========================================================= */
+    @media (max-width:800px) {
+      nav ul { display:none; }
+      .philo { grid-template-columns:1fr; }
+      .fleche { display:none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= MENU ================= -->
+  <nav>
+    <a href="#" class="logo">AURUM</a>
+    <ul>
+      <li><a href="#accueil">Accueil</a></li>
+      <li><a href="#bientot">La Carte</a></li>
+      <li><a href="#bientot">Le Chef</a></li>
+      <li><a href="#bientot">Réservation</a></li>
+      <li><a href="#adresses">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- ================= HÉRO ================= -->
+  <section class="hero" id="accueil">
+    <h1>MAISON AURUM</h1>
+    <div class="ligne" style="margin:0 auto"></div>
+    <p>Une expérience culinaire d'exception</p>
+    <a href="#bientot" class="bouton">Réserver une table</a>
+  </section>
+
+  <!-- ================= CARROUSEL ================= -->
+  <section class="carrousel" id="carrousel">
+    <div class="slide active">
+      <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1600" alt="Salle du restaurant">
+      <div class="slide-texte"><h2>L'Ambiance</h2><p>Une salle feutrée aux reflets dorés, pensée pour vos soirées d'exception.</p><a href="#bientot" class="bouton">Découvrir</a></div>
+    </div>
+    <div class="slide">
+      <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1600" alt="Plat signature">
+      <div class="slide-texte"><h2>Le Plat Signature</h2><p>Des produits de saison sublimés avec précision et créativité.</p><a href="#bientot" class="bouton">Voir la carte</a></div>
+    </div>
+    <div class="slide">
+      <img src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=1600" alt="Le chef en cuisine">
+      <div class="slide-texte"><h2>Le Chef</h2><p>Une cuisine d'auteur, entre tradition française et audace.</p><a href="#bientot" class="bouton">Rencontrer le chef</a></div>
+    </div>
+    <div class="slide">
+      <img src="https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=1600" alt="Cave à vins">
+      <div class="slide-texte"><h2>La Cave</h2><p>Plus de 400 références sélectionnées par notre sommelier.</p><a href="#bientot" class="bouton">Explorer la cave</a></div>
+    </div>
+    <button class="fleche gauche" onclick="changerSlide(-1)">‹</button>
+    <button class="fleche droite" onclick="changerSlide(1)">›</button>
+    <div class="points" id="points"></div>
+  </section>
+
+  <!-- ================= PHILOSOPHIE ================= -->
+  <section>
+    <div class="philo">
+      <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200" alt="Table dressée">
+      <div>
+        <h2 class="titre-section" style="text-align:left">Notre philosophie</h2>
+        <p>Chez Maison Aurum, chaque assiette raconte une histoire. Nous travaillons main dans la main avec des producteurs locaux pour offrir une cuisine sincère, raffinée et respectueuse des saisons.</p>
+        <a href="#bientot" class="bouton">En savoir plus</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ADRESSES ET HORAIRES ================= -->
+  <section id="adresses">
+    <h2 class="titre-section">Nos adresses</h2>
+    <div class="ligne"></div>
+    <div class="cartes">
+      <div class="carte">
+        <h3>📍 Paris</h3>
+        <p>18 rue des Lumières Dorées<br>75008 Paris<br>01 23 45 67 89</p>
+        <!-- Le lien « tel: » lance l'appel sur un téléphone -->
+        <a href="tel:+33123456789" class="bouton">📞 Appeler</a>
+      </div>
+      <div class="carte">
+        <h3>📍 Lyon</h3>
+        <p>7 quai de l'Orfèvre<br>69002 Lyon<br>04 98 76 54 32</p>
+        <a href="tel:+33498765432" class="bouton">📞 Appeler</a>
+      </div>
+      <div class="carte">
+        <h3>🕰️ Horaires</h3>
+        <span class="badge" id="badge">…</span>
+        <ul class="horaires" id="horaires">
+          <li data-jour="1"><span>Lundi</span><span>Fermé</span></li>
+          <li data-jour="2"><span>Mardi</span><span>12h–14h30 / 19h–22h30</span></li>
+          <li data-jour="3"><span>Mercredi</span><span>12h–14h30 / 19h–22h30</span></li>
+          <li data-jour="4"><span>Jeudi</span><span>12h–14h30 / 19h–22h30</span></li>
+          <li data-jour="5"><span>Vendredi</span><span>12h–14h30 / 19h–23h30</span></li>
+          <li data-jour="6"><span>Samedi</span><span>12h–14h30 / 19h–23h30</span></li>
+          <li data-jour="0"><span>Dimanche</span><span>12h–15h (brunch)</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PIED DE PAGE ================= -->
+  <footer>
+    <div class="logo">AURUM</div>
+    Paris · 18 rue des Lumières Dorées — Lyon · 7 quai de l'Orfèvre<br>
+    Mardi–Samedi : 12h–14h30 / 19h–23h · Dimanche : brunch 12h–15h · Lundi : fermé<br>
+    © 2026 Maison Aurum — Site de démonstration (adresses fictives)
+  </footer>
+
+  <!-- ================= SÉLECTEUR DE FOND ================= -->
+  <div class="selecteur" title="Changer la couleur de fond">
+    <button style="background:linear-gradient(#E6C878,#C9A24D)" onclick="changerTheme('')" title="Or classique"></button>
+    <button style="background:linear-gradient(#E8C4A8,#C99A7A)" onclick="changerTheme('theme-rose')" title="Or rosé"></button>
+    <button style="background:linear-gradient(#F3E9D2,#D9C7A0)" onclick="changerTheme('theme-champagne')" title="Champagne"></button>
+    <button style="background:linear-gradient(#141414,#C9A24D)" onclick="changerTheme('theme-noir')" title="Noir et or"></button>
+  </div>
+
+  <!-- ================= PAGE « BIENTÔT DISPONIBLE » ================= -->
+  <div class="bientot" id="page-bientot">
+    <h2>Bientôt disponible</h2>
+    <p>Cette page est en cours de préparation.</p>
+    <a href="#accueil" class="bouton">Retour à l'accueil</a>
+  </div>
+
+  <script>
+    /* ---------- Sélecteur de couleur de fond ---------- */
+    function changerTheme(nom) {
+      document.body.className = nom;
+    }
+
+    /* ---------- Carrousel ---------- */
+    const slides = document.querySelectorAll('.slide');
+    const zonePoints = document.getElementById('points');
+    let actuelle = 0;
+
+    // Crée un petit point doré par slide
+    slides.forEach((_, i) => {
+      const p = document.createElement('div');
+      p.className = 'point' + (i === 0 ? ' active' : '');
+      p.onclick = () => allerA(i);
+      zonePoints.appendChild(p);
+    });
+
+    function allerA(n) {
+      slides[actuelle].classList.remove('active');
+      zonePoints.children[actuelle].classList.remove('active');
+      actuelle = (n + slides.length) % slides.length;
+      slides[actuelle].classList.add('active');
+      zonePoints.children[actuelle].classList.add('active');
+    }
+    function changerSlide(sens) { allerA(actuelle + sens); relancer(); }
+
+    // Défilement automatique toutes les 5 secondes
+    let minuteur = setInterval(() => allerA(actuelle + 1), 5000);
+    function relancer() { clearInterval(minuteur); minuteur = setInterval(() => allerA(actuelle + 1), 5000); }
+
+    // Swipe au doigt sur mobile
+    let departX = 0;
+    const carrousel = document.getElementById('carrousel');
+    carrousel.addEventListener('touchstart', e => departX = e.touches[0].clientX);
+    carrousel.addEventListener('touchend', e => {
+      const ecart = e.changedTouches[0].clientX - departX;
+      if (Math.abs(ecart) > 50) changerSlide(ecart < 0 ? 1 : -1);
+    });
+
+    /* ---------- Page « Bientôt disponible » ---------- */
+    function verifierPage() {
+      document.getElementById('page-bientot').classList.toggle('visible', location.hash === '#bientot');
+    }
+    window.addEventListener('hashchange', verifierPage);
+    verifierPage();
+
+    /* ---------- Horaires : jour actuel + ouvert/fermé ---------- */
+    // Créneaux d'ouverture en minutes depuis minuit, pour chaque jour (0 = dimanche)
+    const creneaux = {
+      0: [[720, 900]],
+      1: [],
+      2: [[720, 870], [1140, 1350]],
+      3: [[720, 870], [1140, 1350]],
+      4: [[720, 870], [1140, 1350]],
+      5: [[720, 870], [1140, 1410]],
+      6: [[720, 870], [1140, 1410]]
+    };
+    const maintenant = new Date();
+    const jour = maintenant.getDay();
+    const minutes = maintenant.getHours() * 60 + maintenant.getMinutes();
+    document.querySelector(`#horaires li[data-jour="${jour}"]`).classList.add('aujourdhui');
+    const ouvert = creneaux[jour].some(([debut, fin]) => minutes >= debut && minutes < fin);
+    const badge = document.getElementById('badge');
+    badge.textContent = ouvert ? 'OUVERT MAINTENANT' : 'FERMÉ';
+    badge.classList.add(ouvert ? 'ouvert' : 'ferme');
+  </script>
+</body>
+</html>
